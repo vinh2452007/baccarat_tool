@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Baccarat VIP MAX</title>
+
+<style>
+body {
+    background: linear-gradient(135deg,#020617,#0f172a);
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+
+h1 { color: #22c55e; }
+
+button {
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.P{background:#3b82f6;}
+.B{background:#ef4444;}
+.T{background:#22c55e;}
+
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    margin-top:20px;
+}
+
+.box{
+    background:#111827;
+    padding:15px;
+    border-radius:10px;
+    width:150px;
+}
+
+.card{font-size:30px;}
+
+.bar{
+    width:70%;
+    height:20px;
+    margin:10px auto;
+    background:#1f2937;
+    border-radius:10px;
+}
+
+.fillP{background:#3b82f6;height:100%;}
+.fillB{background:#ef4444;height:100%;}
+.fillT{background:#22c55e;height:100%;}
+.fillPair{background:#a855f7;height:100%;}
+
+.predict{
+    margin-top:20px;
+    font-size:20px;
+    color:#facc15;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Baccarat VIP MAX AI</h1>
+
+<div>
+<button class="P" onclick="add('P')">Player</button>
+<button class="B" onclick="add('B')">Banker</button>
+<button class="T" onclick="add('T')">Tie</button>
+<button onclick="reset()">Reset</button>
+</div>
+
+<textarea id="input" placeholder="Dán P B B P..." style="width:70%;height:50px"></textarea><br>
+<button onclick="scan()">📸 Scan</button>
+
+<div class="cards">
+<div class="box">
+<h3>Player</h3>
+<div id="pCard"></div>
+</div>
+
+<div class="box">
+<h3>Banker</h3>
+<div id="bCard"></div>
+</div>
+</div>
+
+<!-- % -->
+<div>
+Player <span id="pP"></span>
+<div class="bar"><div id="barP" class="fillP"></div></div>
+
+Banker <span id="pB"></span>
+<div class="bar"><div id="barB" class="fillB"></div></div>
+
+Tie <span id="pT"></span>
+<div class="bar"><div id="barT" class="fillT"></div></div>
+
+Pair <span id="pPair"></span>
+<div class="bar"><div id="barPair" class="fillPair"></div></div>
+</div>
+
+<div class="predict" id="predict"></div>
+
+<script>
+let data=[];
+
+function card(){
+let c=["A","2","3","4","5","6","7","8","9","K","Q","J"];
+return c[Math.floor(Math.random()*c.length)];
+}
+
+function add(x){
+data.push(x);
+document.getElementById("pCard").innerHTML=card()+" "+card();
+document.getElementById("bCard").innerHTML=card()+" "+card();
+analyze();
+}
+
+function reset(){data=[];analyze();}
+
+function scan(){
+let t=document.getElementById("input").value;
+let arr=t.toUpperCase().match(/[PBT]/g);
+if(arr){data=data.concat(arr);analyze();}
+}
+
+function analyze(){
+if(data.length<10){
+document.getElementById("predict").innerHTML="⏳ Chờ dữ liệu...";
+return;
+}
+
+let last=data.slice(-30);
+
+let p=last.filter(x=>x==='P').length;
+let b=last.filter(x=>x==='B').length;
+let t=last.filter(x=>x==='T').length;
+
+let total=p+b+t;
+
+let pP=Math.round(p/total*100);
+let pB=Math.round(b/total*100);
+let pT=Math.round(t/total*100);
+let pPair=Math.floor(Math.random()*15); // giả lập
+
+document.getElementById("pP").innerText=pP+"%";
+document.getElementById("pB").innerText=pB+"%";
+document.getElementById("pT").innerText=pT+"%";
+document.getElementById("pPair").innerText=pPair+"%";
+
+document.getElementById("barP").style.width=pP+"%";
+document.getElementById("barB").style.width=pB+"%";
+document.getElementById("barT").style.width=pT+"%";
+document.getElementById("barPair").style.width=pPair+"%";
+
+// AI
+let streak=1;
+for(let i=data.length-1;i>0;i--){
+if(data[i]===data[i-1]) streak++;
+else break;
+}
+
+let result="⛔ KHÔNG NÊN VÀO";
+let conf=0;
+
+if(streak>=4){
+result="🔥 Theo cầu "+data[data.length-1];
+conf=60+streak*2;
+}
+else if(p>=20){
+result="⚖️ Về Banker";
+conf=55;
+}
+else if(b>=20){
+result="⚖️ Về Player";
+conf=55;
+}
+
+if(pT<10){
+result+="<br>💚 Canh Tie nhỏ";
+}
+
+if(streak>=5){
+result+="<br>💎 Có thể Pair";
+}
+
+if(conf<55){
+result="⛔ KHÔNG VÀO (nhiễu)";
+}
+
+if(conf>70) conf=70;
+
+document.getElementById("predict").innerHTML=
+result+"<br>📊 "+conf+"%";
+}
+</script>
+
+</body>
+</html>
